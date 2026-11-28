@@ -1,0 +1,71 @@
+{
+  "name": "hausverwaltung",
+  "version": "1.0.1",
+  "private": true,
+  "description": "Moderne Immobilienverwaltung für 2 Häuser mit 11 Wohnungen",
+  "main": "electron/main.cjs",
+  "scripts": {
+    "dev": "concurrently -n \"API,WEB\" -c \"blue,green\" \"npm run dev:server\" \"npm run dev:client\"",
+    "dev:server": "tsx watch server/src/index.ts",
+    "dev:client": "npm --prefix client exec -- vite --config client/vite.config.ts client",
+    "build": "npm run build:client && npm run typecheck",
+    "build:client": "npm --prefix client exec -- vite build --config client/vite.config.ts client",
+    "build:server": "tsc -p server/tsconfig.json",
+    "typecheck": "tsc -p server/tsconfig.json --noEmit && tsc -p client/tsconfig.json --noEmit",
+    "start": "tsx server/src/index.ts",
+    "electron:dev": "npm run build && npm run build:server && electron .",
+    "build:exe": "npm run build && npm run build:server && electron-builder --win"
+  },
+  "build": {
+    "appId": "de.hausverwaltung.app",
+    "productName": "Hausverwaltung",
+    "asar": false,
+    "directories": {
+      "output": "dist-exe"
+    },
+    "files": [
+      "electron/**/*",
+      "server/dist/**/*",
+      "client/dist/**/*",
+      "package.json"
+    ],
+    "win": {
+      "icon": "electron/icon.ico",
+      "signAndEditExecutable": false,
+      "target": [
+        "nsis",
+        "portable"
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "installerIcon": "electron/icon.ico",
+      "uninstallerIcon": "electron/icon.ico"
+    }
+  },
+  "dependencies": {
+    "archiver": "^8.0.0",
+    "cookie-parser": "^1.4.7",
+    "cors": "^2.8.5",
+    "express": "^4.21.1",
+    "multer": "^1.4.5-lts.1",
+    "nodemailer": "^10.6.1"
+  },
+  "devDependencies": {
+    "@types/archiver": "^8.0.0",
+    "@types/cookie-parser": "^1.4.7",
+    "@types/cors": "^2.8.17",
+    "@types/express": "^5.0.0",
+    "@types/multer": "^1.4.12",
+    "@types/node": "^20.17.0",
+    "@types/nodemailer": "^8.0.2",
+    "concurrently": "^9.1.0",
+    "electron": "^33.2.1",
+    "electron-builder": "^25.1.8",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2"
+  }
+}

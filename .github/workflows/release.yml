@@ -1,0 +1,68 @@
+name: Build and publish Windows update
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - package.json
+      - package-lock.json
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install root dependencies
+        run: npm ci
+
+      - name: Install client dependencies
+        run: npm ci --prefix client
+
+      - name: Verify tag matches app version
+        id: version
+        shell: pwsh
+        run: |
+          $version = node -p "require('./package.json').version"
+          if ($env:GITHUB_REF_TYPE -eq 'tag' -and $env:GITHUB_REF_NAME -ne "v$version") {
+            throw "Tag $env:GITHUB_REF_NAME does not match package version v$version"
+          }
+          "value=$version" >> $env:GITHUB_OUTPUT
+
+      - name: Build Windows installers
+        run: npm run build:exe
+
+      - name: Prepare stable download names and update manifest
+        shell: pwsh
+        run: |
+          $version = node -p "require('./package.json').version"
+          Copy-Item "dist-exe/Hausverwaltung Setup $version.exe" "dist-exe/Hausverwaltung-Setup.exe"
+          $manifest = @{
+            version = $version
+            downloadUrl = "https://github.com/$env:GITHUB_REPOSITORY/releases/latest/download/Hausverwaltung-Setup.exe"
+            notes = "Hausverwaltung $version"
+          } | ConvertTo-Json
+          Set-Content -Path "dist-exe/version.json" -Value $manifest -Encoding utf8
+
+      - name: Publish GitHub release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ steps.version.outputs.value }}
+          target_commitish: ${{ github.sha }}
+          name: Hausverwaltung v${{ steps.version.outputs.value }}
+          generate_release_notes: true
+          files: |
+            dist-exe/Hausverwaltung-Setup.exe
+            dist-exe/version.json

@@ -1,0 +1,16 @@
+node_modules/
+client/node_modules/
+client/dist/
+server/dist/
+dist-exe/
+
+# Local property data, uploaded tenant documents, backups, and credentials
+server/data/db.json
+server/data/uploads/
+server/data/backups/
+server/data/updates/
+server/data/.session_secret
+
+.env
+.env.*
+!.env.example
