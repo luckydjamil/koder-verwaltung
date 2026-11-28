@@ -1,6 +1,6 @@
 {
   "name": "hausverwaltung",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "private": true,
   "description": "Moderne Immobilienverwaltung für 2 Häuser mit 11 Wohnungen",
   "main": "electron/main.cjs",

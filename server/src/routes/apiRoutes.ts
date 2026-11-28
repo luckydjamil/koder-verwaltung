@@ -3,7 +3,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { Router } from 'express';
-import archiver from 'archiver';
+import type { ArchiverOptions } from 'archiver';
 import multer from 'multer';
 import nodemailer from 'nodemailer';
 import { type AuthenticatedRequest, requireAdmin, requireAuth } from '../auth.js';
@@ -1107,7 +1107,7 @@ function toCsvBuffer(headers: string[], rows: Array<Array<string | number>>): Bu
   return Buffer.from('\uFEFF' + lines.join('\r\n'), 'utf-8');
 }
 
-apiRouter.get('/reports/tax-package', requireAdmin, (req, res) => {
+apiRouter.get('/reports/tax-package', requireAdmin, async (req, res) => {
   const year = Number(req.query.year) || new Date().getFullYear();
   const db = loadDb();
   const yearStr = String(year);
@@ -1230,8 +1230,8 @@ apiRouter.get('/reports/tax-package', requireAdmin, (req, res) => {
   res.setHeader('Content-Type', 'application/zip');
   res.setHeader('Content-Disposition', `attachment; filename="Steuerpaket-Hausverwaltung-${year}.zip"`);
 
-  const createArchive = archiver as unknown as (format: 'zip', options?: archiver.ArchiverOptions) => archiver.Archiver;
-  const archive = createArchive('zip', { zlib: { level: 9 } });
+  const { ZipArchive } = await import('archiver');
+  const archive = new ZipArchive({ zlib: { level: 9 } } satisfies ArchiverOptions);
   archive.on('error', (err: Error) => {
     console.error('ZIP-Fehler:', err);
     if (!res.headersSent) res.status(500).json({ error: 'ZIP-Erstellung fehlgeschlagen.' });
