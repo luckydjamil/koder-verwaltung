@@ -14,7 +14,7 @@
     "typecheck": "tsc -p server/tsconfig.json --noEmit && tsc -p client/tsconfig.json --noEmit",
     "start": "tsx server/src/index.ts",
     "electron:dev": "npm run build && npm run build:server && electron .",
-    "build:exe": "npm run build && npm run build:server && electron-builder --win"
+    "build:exe": "npm run build && npm run build:server && electron-builder --win --publish never"
   },
   "build": {
     "appId": "de.hausverwaltung.app",
